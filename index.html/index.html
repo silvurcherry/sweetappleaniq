@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ice Cream Valentine</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Press Start 2P', cursive;
+  background: linear-gradient(45deg,#6c493a 25%,#ffffff 25%,#ffffff 50%,#6c493a 50%,#6c493a 75%,#ffffff 75%);
+  background-size:80px 80px;
+}
+#game{
+  position:relative;
+  width:380px;
+  background:#fff;
+  border:4px solid #111;
+  box-shadow:8px 8px 0 #111;
+  padding:20px;
+  text-align:center;
+}
+p{font-size:9px; line-height:1.7;}
+h2{font-size:13px;}
+button{
+  width:100%;
+  margin:8px 0;
+  padding:10px;
+  border:3px solid #111;
+  background:#ffd1dc;
+  font-family:inherit;
+  font-size:9px;
+  cursor:pointer;
+  box-shadow:4px 4px 0 #111;
+}
+button:hover{
+  transform:translate(2px,2px);
+  box-shadow:2px 2px 0 #111;
+}
+.fade{animation:fade .25s steps(4);}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+.shake{animation:shake .35s steps(2);}
+@keyframes shake{
+  0%{transform:translate(0)}
+  25%{transform:translate(4px,0)}
+  50%{transform:translate(-4px,0)}
+  75%{transform:translate(4px,0)}
+  100%{transform:translate(0)}
+}
+/* low poly ice cream */
+.icecream{
+  position:relative;
+  width:60px;
+  height:80px;
+  margin:0 auto 12px auto;
+}
+.scoop{
+  position:absolute;
+  width:42px;
+  height:22px;
+  left:9px;
+  clip-path:polygon(10% 0%,90% 0%,100% 50%,80% 100%,20% 100%,0% 50%);
+  border:3px solid #111;
+  box-sizing:border-box;
+}
+.scoop.pink{background:#ff9fb9;top:0;}
+.scoop.white{background:#fff3d6;top:18px;}
+.cone{
+  position:absolute;
+  left:16px;
+  top:36px;
+  width:28px;
+  height:36px;
+  background:#ffd27a;
+  border:3px solid #111;
+  box-sizing:border-box;
+  clip-path:polygon(50% 100%,0% 0%,100% 0%);
+}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<script>
+const game = document.getElementById("game");
+let currentFlavor = null;
+
+/* sounds */
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(f,d=0.03,type="square"){ const o=ctx.createOscillator(); const g=ctx.createGain(); o.type=type; o.frequency.value=f; g.gain.value=0.05; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+d); }
+function bell(){ beep(1400,0.07,"triangle"); setTimeout(()=>beep(900,0.12,"triangle"),80); }
+function blip(){ beep(650 + Math.random()*200,0.015,"square"); }
+function gunSound(){ beep(90,0.18,"sawtooth"); setTimeout(()=>beep(60,0.25,"sawtooth"),60); }
+
+/* typing */
+function typeText(el,text,speed=70,done){ el.textContent=""; let i=0; const t=setInterval(()=>{ el.textContent += text[i]; blip(); i++; if(i>=text.length){ clearInterval(t); if(done) done(); } }, speed); }
+
+/* ice HTML */
+function iceHTML(){ return `<div class="icecream"><div class="scoop pink"></div><div class="scoop white"></div><div class="cone"></div></div>`; }
+function setIce(f){ const a=document.querySelector(".scoop.pink"); const b=document.querySelector(".scoop.white"); if(!a||!b) return; if(f==="vanilla"){a.style.background="#fff3d6"; b.style.background="#ffe7b8";} if(f==="choc"){a.style.background="#7a4a2e"; b.style.background="#5b3623";} if(f==="cookies"){a.style.background="#f1f1f1"; b.style.background="#d6d6d6";} }
+
+/* start */
+intro();
+function intro(){ currentFlavor=null; bell(); game.className="fade"; game.innerHTML=`<h2>ICE CREAM SHOP</h2><p id="d"></p>`; typeText(document.getElementById("d"),"*Bell chings* ...",70,()=>{ setTimeout(()=>{ typeText(document.getElementById("d"),"Hey! How can I help you?",70,()=>{ setTimeout(orderLine,500); }); },400); }); }
+function orderLine(){ game.className="fade"; game.innerHTML=`<p id="d"></p>`; typeText(document.getElementById("d"),"Ummm... I'll get a cone please.",70,()=>{ setTimeout(showChoices,500); }); }
+
+/* choices */
+function showChoices(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p>Choose your flavour.</p><button onclick="pick('vanilla')">Vanilla</button><button onclick="pick('choc')">Chocolate Chip</button><button onclick="pick('cookies')">Cookies & Cream</button>`; }
+function pick(f){ currentFlavor=f; setIce(f); setTimeout(()=>{ if(f==="vanilla") vanillaServe(); if(f==="choc") choc1(); if(f==="cookies") cookies1(); },300); }
+
+/* vanilla */
+function vanillaServe(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p id="d"></p>`; setIce(currentFlavor); typeText(document.getElementById("d"),"Alright, here you go!",70,()=>{ setTimeout(vanillaEat,400); }); }
+function vanillaEat(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p>You take a lick...</p><button onclick="vanillaNom()">Nom nom...</button>`; setIce(currentFlavor); }
+function vanillaNom(){ game.className="fade shake"; game.innerHTML=`${iceHTML()}<p id="d"></p>`; setIce(currentFlavor); typeText(document.getElementById("d"),"Eugh... This straight up taste like expired milk...",70,()=>{ setTimeout(vanillaOver,400); }); }
+function vanillaOver(){ game.className="fade"; game.innerHTML=`<h2>GAME OVER</h2><button onclick="intro()">Restart</button>`; }
+
+/* chocolate */
+function choc1(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p id="d"></p>`; setIce(currentFlavor); typeText(document.getElementById("d"),"Here you go!",70,()=>{ setTimeout(choc2,400); }); }
+function choc2(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p id="d"></p>`; setIce(currentFlavor); typeText(document.getElementById("d"),"Thank yo- AHH!",70,()=>{ setTimeout(choc3,400); }); }
+function choc3(){ game.className="fade shake"; game.innerHTML=`${iceHTML()}<p>You slipped and fell.</p><button onclick="choc4()">Next</button>`; setIce(currentFlavor); }
+function choc4(){ game.className="fade"; game.innerHTML=`<p>What a waste...</p><button onclick="intro()">Restart</button>`; }
+
+/* cookies */
+function cookies1(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p>Enjoy your ice cream!</p><button onclick="cookies2()">Next</button>`; setIce(currentFlavor); }
+function cookies2(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p id="d"></p><button onclick="cookies3()">Nom nom nom</button>`; setIce(currentFlavor); typeText(document.getElementById("d"),"Thank you!",70); }
+function cookies3(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p>Wait...</p><p>There is a note inside the cone. How odd..</p><button onclick="cookies4()">Open note</button>`; setIce(currentFlavor); }
+function cookies4(){ game.className="fade"; game.innerHTML=`${iceHTML()}<p id="q"></p><button onclick="answerYes()">Yes</button><button onclick="answerNo()">No</button>`; setIce(currentFlavor); typeText(document.getElementById("q"),"Will you be my Valentine? :3c ",75); }
+
+/* answers */
+function answerNo(){ gunSound(); game.className="fade shake"; game.innerHTML=`<p>You got shot. You are now dead. Why would you say no to miss princess!!! </p><button onclick="intro()">Restart</button>`; }
+function answerYes(){ game.className="fade"; game.innerHTML=`<h2>YAY!</h2><p>Happy Valentine's Day Sweet Apple <3</p><button onclick="closeGame()">Close</button>`; }
+
+/* close */
+function closeGame(){ game.className="fade"; game.innerHTML=`<h2>me pun cinta u :3</h2><p>💌</p>`; }
+</script>
+</body>
+</html>
